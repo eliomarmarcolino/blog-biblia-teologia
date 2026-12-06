@@ -1,0 +1,51 @@
+---
+// Quadro "Quem escreve" no fim de cada estudo.
+// FOTO: quando houver, salvar em public/eliomar.jpg (quadrada, ~400x400) e trocar FOTO para 'eliomar.jpg'.
+import Logo from './Logo.astro';
+import InstagramIcon from './InstagramIcon.astro';
+import { INSTAGRAM_URL, INSTAGRAM_HANDLE, url } from '../lib/site';
+const FOTO: string | null = null;
+---
+<aside class="autor" aria-labelledby="autor-titulo">
+  <div class="autor-foto" aria-hidden={FOTO ? undefined : 'true'}>
+    {FOTO ? <img src={url(FOTO)} alt="Eliomar Marcolino" width="88" height="88" loading="lazy" /> : <Logo />}
+  </div>
+  <div>
+    <p class="autor-kicker">Quem escreve</p>
+    <h2 id="autor-titulo" class="autor-nome">Eliomar Marcolino</h2>
+    <p class="autor-bio">
+      Estudante de teologia. Escreve estudos para quem está começando a entender a Bíblia,
+      com linha evangélica e devocional, sempre partindo do texto e do contexto.
+    </p>
+    <p class="autor-links">
+      <a href={url('sobre/')}>Sobre o autor</a>
+      <span aria-hidden="true">·</span>
+      <a class="insta" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+        <InstagramIcon size={16} /><span>{INSTAGRAM_HANDLE}</span><span class="sr-only"> (abre em nova aba)</span>
+      </a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .autor {
+    display: flex; gap: 1.25rem; align-items: flex-start;
+    margin: 3rem 0 0; padding: 1.5rem; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .autor-foto {
+    flex: 0 0 88px; width: 88px; height: 88px; border-radius: 50%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--gold); border: 2px solid var(--gold-soft);
+  }
+  .autor-foto img { width: 100%; height: 100%; object-fit: cover; }
+  .autor-kicker {
+    font-family: var(--font-title); font-size: .75rem; text-transform: uppercase;
+    letter-spacing: .14em; color: var(--gold); margin: 0 0 .25rem;
+  }
+  .autor-nome { font-size: 1.2rem; margin: 0 0 .5rem; }
+  .autor-bio { color: var(--muted); font-size: 1rem; margin: 0 0 .5rem; }
+  .autor-links { font-size: .95rem; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .autor-links .insta { display: inline-flex; gap: .35rem; align-items: center; }
+  @media (max-width: 480px) { .autor { flex-direction: column; } }
+</style>
