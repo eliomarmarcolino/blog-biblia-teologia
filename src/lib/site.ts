@@ -4,7 +4,7 @@ export type Post = CollectionEntry<'posts'>;
 
 export const SITE_NAME = 'Bíblia e Teologia';
 export const SITE_DESCRIPTION =
-  'Estudos bíblicos e notícias do mundo evangélico, com linha devocional e fiel às Escrituras.';
+  'Estudos bíblicos para quem está começando a entender a Bíblia, com linha devocional e fiel às Escrituras.';
 export const INSTAGRAM_URL = 'https://www.instagram.com/eliomar_marcolino/';
 export const INSTAGRAM_HANDLE = '@eliomar_marcolino';
 
@@ -19,7 +19,6 @@ export const PLANO = {
 
 export const CATEGORIAS = [
   { nome: 'Estudos', slug: 'estudos' },
-  { nome: 'Notícias', slug: 'noticias' },
 ] as const;
 
 /** Monta um caminho interno respeitando o `base` do Astro. */

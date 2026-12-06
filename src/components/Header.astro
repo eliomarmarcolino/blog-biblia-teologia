@@ -7,7 +7,7 @@ const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
   { href: url(''), label: 'Início' },
   { href: url('categoria/estudos/'), label: 'Estudos' },
-  { href: url('categoria/noticias/'), label: 'Notícias' },
+  { href: url('materiais/'), label: 'Materiais' },
   { href: url('sobre/'), label: 'Sobre' },
 ];
 const isCurrent = (href: string) => (href.replace(/\/+$/, '') || '/') === current;

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PLANO } from '../lib/site';
+
+const materiais = [
+  {
+    kicker: 'Para começar · grátis',
+    titulo: 'Plano de leitura de 7 dias: Comece pelo Novo Testamento',
+    texto:
+      '7 leituras curtas, de Marcos a Filipenses, de 10 a 15 minutos por dia. Cada leitura traz o contexto, a ideia-chave e uma aplicação para o dia a dia. Você recebe por e-mail.',
+    botao: 'Quero o plano grátis',
+    url: PLANO.url,
+  },
+  {
+    kicker: 'Principal · R$ 37',
+    titulo: 'Jornada pelo Novo Testamento',
+    texto:
+      'O panorama de Mateus a Apocalipse, livro por livro. Um mapa para entender a Bíblia: o contexto de cada um dos 27 livros, o esboço, um versículo-chave, onde Cristo aparece, os temas e uma aplicação. Inclui um plano de leitura do Novo Testamento em 90 dias. PDF de 160 páginas.',
+    botao: 'Conhecer a Jornada',
+    url: 'https://eliomarmarcolino22-s2417v.systeme.io/jornada',
+  },
+  {
+    kicker: 'Devocional · R$ 27',
+    titulo: '30 Dias no Sermão do Monte',
+    texto:
+      'Mateus 5 a 7 em 30 leituras curtas, para fazer sozinho ou em família, com adultos e crianças. PDF de 65 páginas, com garantia de 7 dias.',
+    botao: 'Conhecer o devocional',
+    url: 'https://eliomarmarcolino22-s2417v.systeme.io/bb87dedf',
+  },
+];
+---
+<BaseLayout
+  title="Materiais"
+  description="Materiais para ler e entender a Bíblia: o plano grátis de 7 dias, a Jornada pelo Novo Testamento e o devocional 30 Dias no Sermão do Monte."
+>
+  <div class="container narrow">
+    <header class="page">
+      <p class="eyebrow">Materiais</p>
+      <h1>Para ir além dos estudos</h1>
+      <p class="intro">
+        Materiais que eu preparei para quem quer ler a Bíblia com mais contexto e constância.
+        Se você está começando, comece pelo plano grátis.
+      </p>
+    </header>
+
+    <ul class="materiais">
+      {materiais.map((m) => (
+        <li class="material">
+          <p class="material-kicker">{m.kicker}</p>
+          <h2 class="material-title">{m.titulo}</h2>
+          <p class="material-text">{m.texto}</p>
+          <a class="btn" href={m.url} target="_blank" rel="noopener noreferrer">
+            {m.botao}<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro { color: var(--muted); }
+  .materiais { list-style: none; padding: 0; margin: 2rem 0 4rem; display: grid; gap: 1.5rem; }
+  .material {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .material-kicker {
+    font-family: var(--font-title); font-size: .8rem; text-transform: uppercase;
+    letter-spacing: .14em; color: var(--gold); margin: 0 0 .5rem;
+  }
+  .material-title { font-size: clamp(1.25rem, 2.4vw, 1.55rem); margin: 0 0 .75rem; }
+  .material-text { color: var(--muted); margin: 0 0 1.25rem; }
+</style>
