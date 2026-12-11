@@ -1,0 +1,234 @@
+---
+import '@fontsource/noto-serif-hebrew/hebrew-400.css';
+import '@fontsource/noto-serif-hebrew/hebrew-600.css';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { PALAVRAS, REFERENCIAS, VERSICULO } from '../../../../data/biblia/josue-1-9';
+import { INSTAGRAM_URL, url } from '../../../../lib/site';
+
+const estudoUrl = url(`posts/${VERSICULO.estudo.slug}/`);
+---
+<BaseLayout
+  title={`${VERSICULO.referencia} palavra por palavra no hebraico`}
+  description="Josué 1:9 no hebraico original, palavra por palavra: significado, número de Strong, gramática e referências cruzadas de “seja forte e corajoso”."
+  image={`og/${VERSICULO.estudo.slug}.png`}
+>
+  <div class="container narrow">
+    <header class="page">
+      <p class="eyebrow">Estudo interlinear · Protótipo</p>
+      <h1>{VERSICULO.referencia} palavra por palavra</h1>
+      <p class="intro">
+        Veja o versículo no hebraico original. Toque em uma palavra para ver o que ela
+        significa, como funciona na frase e onde ela aparece em outros textos.
+      </p>
+    </header>
+
+    <section class="traducao" aria-labelledby="traducao-titulo">
+      <h2 id="traducao-titulo" class="rotulo">Tradução literal</h2>
+      <p class="traducao-texto">{VERSICULO.traducaoLiteral}</p>
+    </section>
+
+    <section aria-labelledby="hebraico-titulo">
+      <h2 id="hebraico-titulo" class="rotulo">No hebraico <span class="dica">(lê-se da direita para a esquerda)</span></h2>
+      <ol class="interlinear" lang="he" dir="rtl">
+        {PALAVRAS.map((p, i) => (
+          <li>
+            <button
+              type="button"
+              class="palavra"
+              data-index={i}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              aria-controls={`detalhe-${i}`}
+            >
+              <span class="heb">{p.hebraico}</span>
+              <span class="translit" lang="pt-BR" dir="ltr">{p.translit}</span>
+              <span class="glosa" lang="pt-BR" dir="ltr">{p.glosa}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="detalhes" aria-labelledby="detalhes-titulo">
+      <h2 id="detalhes-titulo" class="sr-only">Significado de cada palavra</h2>
+      <div aria-live="polite">
+        {PALAVRAS.map((p, i) => (
+          <article class="detalhe" id={`detalhe-${i}`} data-detalhe={i}>
+            <header class="detalhe-topo">
+              <p class="detalhe-heb" lang="he" dir="rtl">{p.hebraico}</p>
+              <div>
+                <h3 class="detalhe-titulo">“{p.glosa}”</h3>
+                <p class="detalhe-sub">
+                  <span class="translit-inline">{p.translit}</span>
+                  <span class="strong" title="Número na concordância de Strong">{p.strong}</span>
+                </p>
+              </div>
+            </header>
+            <dl class="detalhe-lista">
+              <div>
+                <dt>Palavra no dicionário</dt>
+                <dd><span lang="he" dir="rtl" class="heb-inline">{p.lema}</span> ({p.lemaTranslit})</dd>
+              </div>
+              <div>
+                <dt>Significado</dt>
+                <dd>{p.significado}</dd>
+              </div>
+              <div>
+                <dt>Gramática</dt>
+                <dd>{p.gramatica}</dd>
+              </div>
+            </dl>
+            {p.nota && <p class="detalhe-nota">{p.nota}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="refs" aria-labelledby="refs-titulo">
+      <h2 id="refs-titulo">Referências cruzadas</h2>
+      <ul class="refs-lista">
+        {REFERENCIAS.map((r) => (
+          <li><strong>{r.ref}</strong> · {r.texto}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cta">
+      <p class="cta-kicker">Estudo completo</p>
+      <h2 class="cta-title"><a href={estudoUrl}>{VERSICULO.estudo.titulo}</a></h2>
+      <p class="cta-body">
+        O contexto do capítulo, por que a ordem vem antes da promessa e o que o versículo
+        ensina sobre coragem hoje.
+      </p>
+      <a class="btn" href={estudoUrl}>Ler o estudo</a>
+    </section>
+
+    <aside class="feedback">
+      <p>
+        <strong>Esta página é um protótipo.</strong> Você gostaria de estudar outros versículos
+        assim, palavra por palavra? Me conte no <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (abre em nova aba)</span></a>.
+      </p>
+    </aside>
+
+    <p class="fontes">
+      Texto hebraico: Westminster Leningrad Codex (domínio público). Números de Strong e
+      morfologia: <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener noreferrer">Open Scriptures Hebrew Bible</a> (CC BY 4.0). Tradução, glosas e notas: Eliomar Marcolino.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const botoes = Array.from(document.querySelectorAll<HTMLButtonElement>('.palavra'));
+  const detalhes = Array.from(document.querySelectorAll<HTMLElement>('[data-detalhe]'));
+
+  function selecionar(index: number) {
+    botoes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    detalhes.forEach((d, i) => (d.hidden = i !== index));
+  }
+
+  selecionar(0);
+
+  botoes.forEach((b, i) => {
+    b.addEventListener('click', () => selecionar(i));
+    b.addEventListener('keydown', (e) => {
+      // Setas seguem a ordem de leitura do hebraico (direita para a esquerda).
+      let alvo = -1;
+      if (e.key === 'ArrowLeft') alvo = Math.min(i + 1, botoes.length - 1);
+      if (e.key === 'ArrowRight') alvo = Math.max(i - 1, 0);
+      if (alvo >= 0) {
+        e.preventDefault();
+        botoes[alvo].focus();
+        selecionar(alvo);
+      }
+    });
+  });
+</script>
+
+<style>
+  .intro { color: var(--muted); }
+  .rotulo {
+    font-family: var(--font-title); font-size: .8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .14em; color: var(--gold); margin: 0 0 .75rem;
+  }
+  .dica { color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+  .traducao {
+    margin: 1.5rem 0 2rem; padding: 1.25rem 1.5rem;
+    background: var(--surface); border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .traducao-texto { font-size: 1.2rem; font-style: italic; margin: 0; }
+
+  .interlinear {
+    list-style: none; padding: 0; margin: 0 0 1.5rem;
+    display: flex; flex-wrap: wrap; gap: .6rem;
+  }
+  .palavra {
+    display: flex; flex-direction: column; align-items: center; gap: .15rem;
+    min-width: 5.5rem; padding: .75rem .7rem .65rem;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; font: inherit;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .palavra:hover { border-color: var(--gold-soft); }
+  .palavra[aria-pressed='true'] {
+    background: var(--surface-2); border-color: var(--gold);
+    box-shadow: inset 0 -3px 0 var(--gold);
+  }
+  .heb, .detalhe-heb, .heb-inline {
+    font-family: 'Noto Serif Hebrew', 'SBL Hebrew', 'Times New Roman', serif;
+  }
+  .heb { font-size: 1.75rem; line-height: 1.5; }
+  .translit {
+    font-family: var(--font-title); font-size: .78rem; color: var(--muted); font-style: italic;
+  }
+  .glosa { font-family: var(--font-title); font-size: .85rem; font-weight: 600; color: var(--gold); }
+
+  .detalhes { margin-bottom: 2.5rem; }
+  .detalhe {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .detalhe[hidden] { display: none; }
+  .detalhe-topo { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1rem; }
+  .detalhe-heb { font-size: 2.6rem; line-height: 1.3; margin: 0; color: var(--gold); }
+  .detalhe-titulo { margin: 0 0 .2rem; font-size: 1.35rem; }
+  .detalhe-sub {
+    margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+    font-family: var(--font-title); font-size: .9rem; color: var(--muted);
+  }
+  .translit-inline { font-style: italic; }
+  .strong {
+    border: 1px solid var(--gold-soft); color: var(--gold);
+    border-radius: 999px; padding: .05rem .6rem; font-size: .78rem; font-weight: 600;
+  }
+  .detalhe-lista { margin: 0; display: grid; gap: .75rem; }
+  .detalhe-lista dt {
+    font-family: var(--font-title); font-size: .78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+  }
+  .detalhe-lista dd { margin: .1rem 0 0; }
+  .heb-inline { font-size: 1.25rem; }
+  .detalhe-nota {
+    margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border);
+    color: #fff6e3;
+  }
+
+  .refs-lista { padding-left: 1.2em; }
+  .refs-lista li { margin-bottom: .5em; }
+  .refs-lista strong { color: #fff6e3; font-family: var(--font-title); font-size: .95em; }
+
+  .feedback {
+    margin: 2rem 0 1rem; padding: 1rem 1.25rem;
+    border: 1px dashed var(--gold); border-radius: var(--radius);
+    background: rgba(255, 200, 61, .06); font-family: var(--font-title); font-size: .95rem;
+  }
+  .feedback p { margin: 0; }
+  .fontes { color: var(--muted); font-size: .85rem; margin: 1.5rem 0 3rem; }
+
+  @media (max-width: 520px) {
+    .palavra { min-width: 4.6rem; padding: .6rem .5rem; }
+    .heb { font-size: 1.5rem; }
+    .detalhe-topo { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  }
+</style>
