@@ -9,6 +9,8 @@ draft: false
 
 > Esta é minha ordem: Seja forte e corajoso! Não tenha medo nem desanime, pois o Senhor, seu Deus, estará com você por onde você andar. (Josué 1:9, NVT)
 
+<p class="aviso">Novo: veja <a href="../../biblia/josue/1/9/">Josué 1:9 no hebraico, palavra por palavra</a>, com o significado de cada termo.</p>
+
 Este é um dos versículos mais lembrados em momentos de medo: antes de uma prova, de uma cirurgia, de uma mudança de emprego. E ele de fato fala de medo e de coragem. Mas o próprio capítulo mostra de onde vem essa coragem e para qual caminho ela foi dada. Entender isso não diminui o versículo; deixa ele mais firme.
 
 ## O contexto: um líder novo diante de uma tarefa enorme
