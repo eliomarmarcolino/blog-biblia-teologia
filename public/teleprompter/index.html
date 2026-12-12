@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Teleprompter Duplo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0e0f12; --bg2:#181a20; --bg3:#23262e; --linha:#2f333d;
+  --txt:#f2f2f0; --txt2:#a3a7b0; --rec:#ff3b30; --acc:#f5b942; --ok:#3ecf8e;
+  --vert:#f5b942; --hor:#5ab0ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.tela{position:fixed;inset:0;display:none}
+.tela.ativa{display:flex}
+
+/* ---------- Editor ---------- */
+#editor{flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);gap:12px;overflow-y:auto}
+#editor header{display:flex;align-items:center;gap:10px}
+#editor h1{font-size:1.15rem;margin:0;flex:1}
+#editor h1 small{display:block;font-size:.75rem;font-weight:400;color:var(--txt2)}
+#roteiro{flex:1;min-height:38vh;width:100%;resize:none;background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:14px;font-size:1rem;line-height:1.5;outline:none}
+#roteiro:focus{border-color:var(--acc)}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfg label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--txt2);background:var(--bg2);border:1px solid var(--linha);border-radius:12px;padding:8px 10px}
+.cfg label.lin{flex-direction:row;align-items:center;justify-content:space-between;color:var(--txt)}
+.cfg select,.cfg input[type=range]{width:100%;background:transparent;border:0;color:var(--txt);font-size:.95rem}
+.cfg select option{background:var(--bg2)}
+.cfg input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.cfg .full{grid-column:1/-1}
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:600;background:var(--bg3)}
+.btn.prim{background:var(--acc);color:#1a1405}
+.btn.peq{padding:8px 12px;font-size:.85rem;border-radius:10px}
+.aviso{font-size:.8rem;color:var(--txt2);margin:0}
+
+/* ---------- Estúdio ---------- */
+#estudio{flex-direction:column;background:#000}
+#palco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#moldura{position:relative}
+#moldura.espelho{transform:scaleX(-1)}
+#cam{display:block;width:100%;height:100%;object-fit:fill;background:#000}
+#guias{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#guias rect{fill:none;stroke-width:2}
+#guias .gv{stroke:var(--vert)}
+#guias .gh{stroke:var(--hor);stroke-dasharray:8 6}
+#guias .sombra{fill:rgba(0,0,0,.35);stroke:none}
+
+#prompter{position:absolute;left:0;right:0;top:0;overflow:hidden;background:rgba(0,0,0,.62);
+  padding-top:env(safe-area-inset-top);touch-action:none;
+  -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#prompter.baixo{top:auto;bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+#texto{will-change:transform;padding:0 6%;font-weight:600;line-height:1.35;text-align:center}
+#texto p{margin:0 0 .8em}
+#texto.espelhado{transform-origin:center}
+#linha{position:absolute;left:0;right:0;height:0;border-top:2px solid rgba(245,185,66,.55);pointer-events:none}
+#linha::before{content:"";position:absolute;left:6px;top:-7px;border:6px solid transparent;border-left:9px solid var(--acc)}
+
+#topo{position:absolute;left:0;right:0;z-index:3;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none}
+#topo>*{pointer-events:auto}
+.chip{background:rgba(0,0,0,.6);border-radius:999px;padding:6px 10px;font-size:.75rem;display:inline-flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
+.chip b{font-variant-numeric:tabular-nums}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--rec);display:none}
+.gravando .ponto{display:inline-block;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.2}}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+#barra{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-around;
+  padding:12px 10px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.redondo{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:1.25rem;backdrop-filter:blur(6px)}
+.redondo:disabled{opacity:.35}
+#rec{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:transparent;display:flex;align-items:center;justify-content:center}
+#rec i{width:54px;height:54px;border-radius:50%;background:var(--rec);transition:all .2s}
+.gravando #rec i{width:28px;height:28px;border-radius:6px}
+.vel{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;color:var(--txt2)}
+.vel div{display:flex;gap:6px;align-items:center}
+.vel b{color:var(--txt);font-size:.95rem;min-width:2ch;text-align:center}
+
+#contagem{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;font-size:30vmin;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+
+/* ---------- Resultado ---------- */
+#resultado{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center}
+#resultado.ativa{display:flex}
+.folha{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:14px}
+.folha h2{margin:0;font-size:1.05rem}
+.itens{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.item{background:var(--bg3);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.item video{width:100%;border-radius:10px;background:#000;max-height:46vh}
+.item .tit{font-size:.85rem;font-weight:600;display:flex;gap:6px;align-items:center}
+.item .meta{font-size:.72rem;color:var(--txt2)}
+.item .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.item .acoes .btn{flex:1}
+
+#erro{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 110px);z-index:20;background:#3a1414;border:1px solid #7a2a2a;color:#ffd7d7;border-radius:12px;padding:10px 12px;font-size:.85rem;display:none}
+</style>
+</head>
+<body>
+
+<!-- ====== EDITOR ====== -->
+<section id="editor" class="tela ativa">
+  <header>
+    <h1>Teleprompter Duplo<small>Grava vertical 9:16 e horizontal 16:9 ao mesmo tempo</small></h1>
+  </header>
+
+  <textarea id="roteiro" placeholder="Cole ou escreva seu roteiro aqui…"></textarea>
+
+  <div class="cfg">
+    <label>Tamanho do texto <input id="cfgFonte" type="range" min="22" max="80" step="2"></label>
+    <label>Velocidade <input id="cfgVel" type="range" min="1" max="20" step="1"></label>
+    <label>Câmera
+      <select id="cfgCam">
+        <option value="user">Frontal</option>
+        <option value="environment">Traseira</option>
+      </select>
+    </label>
+    <label>Resolução de captura
+      <select id="cfgRes">
+        <option value="43">Máxima (sensor 4:3)</option>
+        <option value="4k">4K 16:9</option>
+        <option value="1080">1080p (mais leve)</option>
+      </select>
+    </label>
+    <label>Gravar
+      <select id="cfgSaidas">
+        <option value="ambos">Vertical + horizontal</option>
+        <option value="v">Só vertical</option>
+        <option value="h">Só horizontal</option>
+      </select>
+    </label>
+    <label>Texto na tela
+      <select id="cfgPos">
+        <option value="cima">Em cima (perto da câmera)</option>
+        <option value="baixo">Embaixo</option>
+      </select>
+    </label>
+    <label class="lin">Contagem 3 s <input id="cfgConta" type="checkbox"></label>
+    <label class="lin">Espelhar texto <input id="cfgEspTexto" type="checkbox"></label>
+    <label class="lin full">Espelhar o vídeo gravado (como na prévia) <input id="cfgEspVideo" type="checkbox"></label>
+  </div>
+
+  <button id="abrir" class="btn prim">🎥 Abrir câmera</button>
+  <p class="aviso">Dica: os dois recortes saem do mesmo quadro. Fique dentro da moldura amarela (vertical): ela aparece nos dois vídeos. O roteiro fica salvo neste aparelho.</p>
+</section>
+
+<!-- ====== ESTÚDIO ====== -->
+<section id="estudio" class="tela">
+  <div id="palco">
+    <div id="moldura">
+      <video id="cam" playsinline muted autoplay></video>
+      <svg id="guias" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+  <div id="prompter"><div id="texto"></div><div id="linha"></div></div>
+
+  <div id="topo">
+    <span class="chip"><span class="ponto"></span><b id="tempo">00:00</b></span>
+    <span class="chip" id="infoRes"></span>
+  </div>
+
+  <div id="contagem"></div>
+
+  <div id="barra">
+    <button class="redondo" id="voltar" title="Voltar ao roteiro">✎</button>
+    <div class="vel">
+      <div><button class="redondo" id="velMenos" style="width:38px;height:38px">−</button><b id="velTxt">5</b><button class="redondo" id="velMais" style="width:38px;height:38px">+</button></div>
+      velocidade
+    </div>
+    <button id="rec" title="Gravar"><i></i></button>
+    <button class="redondo" id="playPause" title="Rolar / pausar texto">▶</button>
+    <button class="redondo" id="virar" title="Trocar câmera">⟲</button>
+  </div>
+</section>
+
+<!-- ====== RESULTADO ====== -->
+<div id="resultado">
+  <div class="folha">
+    <h2>Gravação pronta</h2>
+    <div class="itens" id="itens"></div>
+    <p class="aviso">“Salvar” baixa o arquivo para a pasta Downloads. “Compartilhar” envia direto para Instagram, YouTube, WhatsApp, Drive…</p>
+    <button class="btn" id="fecharRes">Gravar de novo</button>
+  </div>
+</div>
+
+<div id="erro"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+/* ---------------- Preferências ---------------- */
+const PADRAO = {
+  roteiro: 'Graça e paz! Hoje quero falar com você sobre um versículo que mudou a minha forma de enfrentar o medo.\n\n"Não fui eu que lhe ordenei? Seja forte e corajoso! Não se apavore, nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar." Josué 1:9.\n\nRepare: a coragem aqui não nasce de Josué. Nasce da presença de Deus.\n\nSe essa palavra falou com você, salve este vídeo e compartilhe com alguém que precisa ouvir isso hoje.',
+  fonte: 40, vel: 5, cam: 'user', res: '43', saidas: 'ambos', pos: 'cima',
+  conta: true, espTexto: false, espVideo: false
+};
+let cfg;
+try { cfg = Object.assign({}, PADRAO, JSON.parse(localStorage.getItem('tp-duplo') || '{}')); }
+catch { cfg = { ...PADRAO }; }
+const salvar = () => localStorage.setItem('tp-duplo', JSON.stringify(cfg));
+
+const campos = {
+  roteiro: ['#roteiro', 'value'], fonte: ['#cfgFonte', 'value', Number], vel: ['#cfgVel', 'value', Number],
+  cam: ['#cfgCam', 'value'], res: ['#cfgRes', 'value'], saidas: ['#cfgSaidas', 'value'], pos: ['#cfgPos', 'value'],
+  conta: ['#cfgConta', 'checked'], espTexto: ['#cfgEspTexto', 'checked'], espVideo: ['#cfgEspVideo', 'checked']
+};
+for (const [k, [sel, prop, conv]] of Object.entries(campos)) {
+  const el = $(sel);
+  el[prop] = cfg[k];
+  el.addEventListener(el.tagName === 'TEXTAREA' ? 'input' : 'change', () => {
+    cfg[k] = conv ? conv(el[prop]) : el[prop];
+    salvar();
+  });
+}
+
+function erro(msg) {
+  const e = $('#erro');
+  e.textContent = msg; e.style.display = 'block';
+  clearTimeout(erro.t); erro.t = setTimeout(() => e.style.display = 'none', 7000);
+}
+
+/* ---------------- Câmera ---------------- */
+const video = $('#cam');
+let stream = null;
+const RES = {
+  '43':   { width: { ideal: 4032 }, height: { ideal: 3024 } },
+  '4k':   { width: { ideal: 3840 }, height: { ideal: 2160 } },
+  '1080': { width: { ideal: 1920 }, height: { ideal: 1080 } }
+};
+
+async function abrirCamera() {
+  pararCamera();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: cfg.cam, frameRate: { ideal: 30 }, ...RES[cfg.res] },
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+  } catch (e) {
+    erro('Não consegui abrir a câmera/microfone: ' + (e.message || e.name) + '. Confira a permissão do navegador.');
+    throw e;
+  }
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  await new Promise(r => video.videoWidth ? r() : video.addEventListener('loadedmetadata', r, { once: true }));
+  $('#moldura').classList.toggle('espelho', cfg.cam === 'user');
+  layout();
+}
+function pararCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+}
+
+/* ---------------- Recortes ---------------- */
+// Maior retângulo centralizado com proporção r (largura/altura) dentro de W×H
+function recorte(W, H, r) {
+  let w = W, h = W / r;
+  if (h > H) { h = H; w = H * r; }
+  return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+// Tamanho de saída: o recorte, limitado a 1920 no lado maior, com números pares
+function saida(c) {
+  const k = Math.min(1, 1920 / Math.max(c.w, c.h));
+  const par = n => Math.max(2, Math.round(n * k / 2) * 2);
+  return { w: par(c.w), h: par(c.h) };
+}
+
+function layout() {
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W) return;
+  // Mostra o quadro inteiro (contain) para as guias baterem com o que é gravado
+  const pw = innerWidth, ph = innerHeight;
+  const s = Math.min(pw / W, ph / H);
+  const m = $('#moldura');
+  m.style.width = W * s + 'px'; m.style.height = H * s + 'px';
+
+  const v = recorte(W, H, 9 / 16), h = recorte(W, H, 16 / 9);
+  const g = $('#guias');
+  g.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const sw = Math.max(W, H) / 400;
+  const mostraV = cfg.saidas !== 'h', mostraH = cfg.saidas !== 'v';
+  // Escurece o que não entra em nenhum dos dois vídeos
+  const uni = mostraV && mostraH ? null : (mostraV ? v : h);
+  g.innerHTML =
+    (uni ? `<path class="sombra" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z M${uni.x} ${uni.y}h${uni.w}v${uni.h}h${-uni.w}Z"/>` : '') +
+    (mostraH ? `<rect class="gh" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" style="stroke-width:${sw}px;stroke-dasharray:${sw*4} ${sw*3}"/>` : '') +
+    (mostraV ? `<rect class="gv" x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" style="stroke-width:${sw}px"/>` : '');
+
+  const ov = saida(v), oh = saida(h);
+  $('#infoRes').innerHTML =
+    `${W}×${H}` +
+    (mostraV ? ` · <span class="sw" style="background:var(--vert)"></span>${ov.w}×${ov.h}` : '') +
+    (mostraH ? ` · <span class="sw" style="background:var(--hor)"></span>${oh.w}×${oh.h}` : '');
+
+  // Prompter: ocupa ~38% da tela, no lado escolhido
+  const p = $('#prompter');
+  p.classList.toggle('baixo', cfg.pos === 'baixo');
+  p.style.height = Math.round(innerHeight * 0.38) + 'px';
+  $('#topo').style.top = cfg.pos === 'baixo' ? 'env(safe-area-inset-top)' : 'auto';
+  $('#topo').style.bottom = cfg.pos === 'baixo' ? 'auto' : 'calc(env(safe-area-inset-bottom) + 108px)';
+  montarTexto(false);
+}
+addEventListener('resize', () => setTimeout(layout, 150));
+
+/* ---------------- Teleprompter ---------------- */
+const texto = $('#texto'), prompter = $('#prompter');
+let pos = 0, rolando = false, ultimo = 0, fimTexto = 0;
+
+function montarTexto(reset) {
+  texto.style.fontSize = cfg.fonte + 'px';
+  texto.innerHTML = cfg.roteiro.split(/\n\s*\n|\n/).filter(l => l.trim())
+    .map(l => '<p>' + l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</p>').join('');
+  const ph = prompter.clientHeight;
+  // Linha de leitura a 30% da faixa (perto da câmera quando o texto está em cima)
+  const linhaY = cfg.pos === 'baixo' ? ph * 0.5 : ph * 0.3;
+  $('#linha').style.top = linhaY + 'px';
+  texto.style.paddingTop = linhaY + 'px';
+  texto.style.paddingBottom = ph + 'px';
+  fimTexto = Math.max(0, texto.scrollHeight - ph);
+  if (reset) pos = 0;
+  pos = Math.min(pos, fimTexto);
+  aplicar();
+}
+function aplicar() {
+  texto.style.transform = `translateY(${-pos}px)` + (cfg.espTexto ? ' scaleX(-1)' : '');
+}
+function setRolando(v) {
+  rolando = v;
+  $('#playPause').textContent = v ? '❚❚' : '▶';
+  if (v) { ultimo = performance.now(); requestAnimationFrame(passo); }
+}
+function passo(t) {
+  if (!rolando) return;
+  const dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+  pos += cfg.vel * 9 * (cfg.fonte / 40) * dt;
+  if (pos >= fimTexto) { pos = fimTexto; aplicar(); setRolando(false); return; }
+  aplicar();
+  requestAnimationFrame(passo);
+}
+$('#playPause').onclick = () => setRolando(!rolando);
+const mostrarVel = () => $('#velTxt').textContent = cfg.vel;
+$('#velMenos').onclick = () => { cfg.vel = Math.max(1, cfg.vel - 1); $('#cfgVel').value = cfg.vel; mostrarVel(); salvar(); };
+$('#velMais').onclick = () => { cfg.vel = Math.min(20, cfg.vel + 1); $('#cfgVel').value = cfg.vel; mostrarVel(); salvar(); };
+
+// Toque pausa/retoma; arrastar rola manualmente
+let toque = null;
+prompter.addEventListener('pointerdown', e => { toque = { y: e.clientY, p: pos, moveu: false }; prompter.setPointerCapture(e.pointerId); });
+prompter.addEventListener('pointermove', e => {
+  if (!toque) return;
+  const dy = e.clientY - toque.y;
+  if (Math.abs(dy) > 6) toque.moveu = true;
+  if (toque.moveu) { pos = Math.max(0, Math.min(fimTexto, toque.p - dy)); aplicar(); }
+});
+prompter.addEventListener('pointerup', () => { if (toque && !toque.moveu) setRolando(!rolando); toque = null; });
+
+/* ---------------- Gravação ---------------- */
+const TIPOS = [
+  'video/mp4;codecs=avc1.640028,mp4a.40.2',
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4;codecs=avc1,mp4a',
+  'video/mp4',
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm'
+];
+const tipo = TIPOS.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+const ext = tipo.startsWith('video/mp4') ? 'mp4' : 'webm';
+
+let gravando = false, saidas = [], laço = null, inicio = 0, relogio = null, wakeLock = null;
+
+function criarSaida(nome, rot, ratio, cor) {
+  const W = video.videoWidth, H = video.videoHeight;
+  const c = recorte(W, H, ratio), o = saida(c);
+  const canvas = document.createElement('canvas');
+  canvas.width = o.w; canvas.height = o.h;
+  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+  const vs = canvas.captureStream(30);
+  const audio = stream.getAudioTracks()[0];
+  if (audio) vs.addTrack(audio.clone());
+  const bps = Math.round(o.w * o.h * 30 * 0.12); // ~7,5 Mbps em 1080p
+  const rec = new MediaRecorder(vs, tipo ? { mimeType: tipo, videoBitsPerSecond: bps, audioBitsPerSecond: 160000 }
+                                         : { videoBitsPerSecond: bps });
+  const partes = [];
+  rec.ondataavailable = e => e.data && e.data.size && partes.push(e.data);
+  const pronto = new Promise(r => rec.onstop = () => {
+    vs.getTracks().forEach(t => t.stop());
+    r(new Blob(partes, { type: rec.mimeType || tipo || 'video/webm' }));
+  });
+  return { nome, rot, ratio, cor, canvas, ctx, rec, pronto, o };
+}
+
+function desenhar() {
+  const W = video.videoWidth, H = video.videoHeight;
+  for (const s of saidas) {
+    const c = recorte(W, H, s.ratio); // recalcula: se girar o celular, o recorte acompanha
+    const ctx = s.ctx;
+    if (cfg.espVideo) { ctx.setTransform(-1, 0, 0, 1, s.canvas.width, 0); } else { ctx.setTransform(1, 0, 0, 1, 0, 0); }
+    ctx.drawImage(video, c.x, c.y, c.w, c.h, 0, 0, s.canvas.width, s.canvas.height);
+  }
+}
+function iniciarLaco() {
+  if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+    const f = () => { if (!gravando) return; desenhar(); video.requestVideoFrameCallback(f); };
+    video.requestVideoFrameCallback(f);
+  } else {
+    const f = () => { if (!gravando) return; desenhar(); laço = requestAnimationFrame(f); };
+    laço = requestAnimationFrame(f);
+  }
+}
+
+async function contagem() {
+  const el = $('#contagem');
+  el.style.display = 'flex';
+  for (let i = 3; i > 0; i--) { el.textContent = i; await new Promise(r => setTimeout(r, 1000)); }
+  el.style.display = 'none';
+}
+
+async function comecar() {
+  if (!stream) return;
+  if (!window.MediaRecorder) { erro('Este navegador não grava vídeo. Use o Chrome no Android.'); return; }
+  $('#rec').disabled = true;
+  if (cfg.conta) await contagem();
+  saidas = [];
+  try {
+    if (cfg.saidas !== 'h') saidas.push(criarSaida('vertical', 'Vertical 9:16', 9 / 16, 'var(--vert)'));
+    if (cfg.saidas !== 'v') saidas.push(criarSaida('horizontal', 'Horizontal 16:9', 16 / 9, 'var(--hor)'));
+  } catch (e) { erro('Falha ao preparar a gravação: ' + e.message); $('#rec').disabled = false; return; }
+  gravando = true;
+  desenhar();
+  iniciarLaco();
+  saidas.forEach(s => s.rec.start(1000));
+  inicio = Date.now();
+  relogio = setInterval(atualizarTempo, 250);
+  document.body.classList.add('gravando');
+  $('#virar').disabled = $('#voltar').disabled = true;
+  $('#rec').disabled = false;
+  pos = 0; aplicar(); setRolando(true);
+}
+
+async function parar() {
+  gravando = false;
+  cancelAnimationFrame(laço);
+  clearInterval(relogio);
+  setRolando(false);
+  document.body.classList.remove('gravando');
+  $('#virar').disabled = $('#voltar').disabled = false;
+  saidas.forEach(s => s.rec.state !== 'inactive' && s.rec.stop());
+  const blobs = await Promise.all(saidas.map(s => s.pronto));
+  mostrarResultado(blobs);
+}
+
+function atualizarTempo() {
+  const s = Math.floor((Date.now() - inicio) / 1000);
+  $('#tempo').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+$('#rec').onclick = () => gravando ? parar() : comecar();
+
+/* ---------------- Resultado ---------------- */
+let urls = [];
+function mostrarResultado(blobs) {
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  const carimbo = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+  const box = $('#itens');
+  box.innerHTML = '';
+  box.style.gridTemplateColumns = blobs.length > 1 ? '1fr 1fr' : '1fr';
+  blobs.forEach((b, i) => {
+    const s = saidas[i];
+    const nome = `teleprompter-${s.nome}-${carimbo}.${ext}`;
+    const url = URL.createObjectURL(b); urls.push(url);
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `<div class="tit"><span class="sw" style="background:${s.cor}"></span>${s.rot}</div>
+      <video src="${url}" controls playsinline preload="metadata"></video>
+      <div class="meta">${s.o.w}×${s.o.h} · ${(b.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()}</div>
+      <div class="acoes">
+        <a class="btn peq" href="${url}" download="${nome}">⬇ Salvar</a>
+        <button class="btn peq compart">↗ Compartilhar</button>
+      </div>`;
+    el.querySelector('.compart').onclick = async () => {
+      const f = new File([b], nome, { type: b.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: nome }); } catch (e) { if (e.name !== 'AbortError') erro(e.message); }
+      } else erro('Compartilhamento não suportado aqui. Use “Salvar”.');
+    };
+    box.appendChild(el);
+  });
+  $('#resultado').classList.add('ativa');
+}
+$('#fecharRes').onclick = () => {
+  $('#resultado').classList.remove('ativa');
+  box_pausar();
+  pos = 0; aplicar(); $('#tempo').textContent = '00:00';
+};
+function box_pausar() { document.querySelectorAll('#itens video').forEach(v => v.pause()); }
+
+/* ---------------- Navegação ---------------- */
+async function manterTelaAcesa() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && $('#estudio').classList.contains('ativa')) manterTelaAcesa();
+  if (document.visibilityState === 'hidden' && gravando) parar(); // o Android pausa a câmera em segundo plano
+});
+
+$('#abrir').onclick = async () => {
+  if (!cfg.roteiro.trim()) { erro('Escreva o roteiro primeiro.'); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { erro('Abra este endereço em HTTPS no Chrome para usar a câmera.'); return; }
+  $('#editor').classList.remove('ativa');
+  $('#estudio').classList.add('ativa');
+  mostrarVel();
+  try { await abrirCamera(); } catch { voltar(); return; }
+  montarTexto(true);
+  manterTelaAcesa();
+  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+};
+function voltar() {
+  setRolando(false);
+  pararCamera();
+  try { wakeLock?.release(); } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('#estudio').classList.remove('ativa');
+  $('#editor').classList.add('ativa');
+}
+$('#voltar').onclick = voltar;
+$('#virar').onclick = async () => {
+  cfg.cam = cfg.cam === 'user' ? 'environment' : 'user';
+  $('#cfgCam').value = cfg.cam; salvar();
+  try { await abrirCamera(); } catch {}
+};
+})();
+</script>
+</body>
+</html>
