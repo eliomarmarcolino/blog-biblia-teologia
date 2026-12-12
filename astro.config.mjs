@@ -22,10 +22,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       // O app do devocional (public/devocional/sermao-do-monte/) é "unlisted":
-      // nunca deve aparecer no sitemap. Filtra pelo pathname, não pelo host.
+      // nunca deve aparecer no sitemap. O mesmo vale para public/teleprompter/. Filtra pelo pathname, não pelo host.
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/+$/, '');
-        return !path.endsWith('/devocional/sermao-do-monte');
+        return !path.endsWith('/devocional/sermao-do-monte') && !path.endsWith('/teleprompter');
       },
     }),
   ],
