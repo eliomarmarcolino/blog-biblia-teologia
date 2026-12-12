@@ -1,5 +1,5 @@
 ---
-title: "1 Tessalonicenses 5:18 — gratidão em todas as circunstâncias, mesmo quando dói"
+title: "1 Tessalonicenses 5:18: gratidão em todas as circunstâncias, mesmo quando dói"
 description: "O que significa ser grato em todas as circunstâncias? Um estudo sobre 1 Tessalonicenses 5:18: gratidão em meio à dor, sem negar o sofrimento nem agradecer pelo mal."
 pubDate: 2026-11-15
 tags: ["1 Tessalonicenses", "Novo Testamento", "gratidão", "oração", "sofrimento"]

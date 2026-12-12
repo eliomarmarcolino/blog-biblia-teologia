@@ -65,3 +65,11 @@ Para quem está começando, uma passagem por dia, lida com calma e com oração,
 ## Para refletir
 
 Leia Lucas 24:13-35 com calma. Observe como os discípulos passam da tristeza à alegria depois que Jesus explica as Escrituras. Ore pedindo a Deus constância e entendimento para ler a Sua Palavra.
+
+## Um mapa para o caminho
+
+Se você quer ir além dos primeiros passos, eu preparei a **Jornada pelo Novo Testamento**: um mapa dos 27 livros, de Mateus a Apocalipse. Para cada livro, você vê quem escreveu, quando, para quem e por quê, o esboço, um versículo-chave e onde Cristo aparece. No fim, há um plano para ler todo o Novo Testamento em 90 dias.
+
+É um material para ler antes de abrir cada livro da Bíblia, não um substituto para ela nem para a sua igreja. São R$ 37, em PDF, com garantia de 7 dias. [Conheça a Jornada pelo Novo Testamento](https://eliomarmarcolino22-s2417v.systeme.io/jornada).
+
+Se você ainda não começou, comece pelo plano grátis de 7 dias logo abaixo.

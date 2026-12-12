@@ -1,5 +1,5 @@
 ---
-title: "Mateus 11:28 — o descanso que Jesus oferece aos cansados"
+title: "Mateus 11:28: o descanso que Jesus oferece aos cansados"
 description: "Um estudo sobre Mateus 11:28-30: o que significa o descanso que Jesus oferece, o jugo suave e o fardo leve, e por que esse descanso é uma relação com Ele."
 pubDate: 2026-11-15
 tags: ["Mateus", "Novo Testamento", "descanso", "Evangelhos", "cansaço"]
