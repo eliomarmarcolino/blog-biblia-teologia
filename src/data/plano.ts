@@ -31,10 +31,10 @@ export const PLANO_STORAGE_KEY = 'biblia-teologia:plano-nt:v1';
 
 export const PLANO_EBOOK = {
   texto:
-    'Se quiser ir além destas sete leituras, há um ebook complementar por R$19,90.',
-  preco: 'R$19,90',
-  botao: 'Conhecer o ebook',
-  url: 'https://eliomarmarcolino22-s2417v.systeme.io/cdf65900',
+    'Você terminou as sete leituras. Se quiser seguir, a Jornada pelo Novo Testamento apresenta os 27 livros, de Mateus a Apocalipse, um por um.',
+  preco: 'R$ 37',
+  botao: 'Conhecer a Jornada',
+  url: 'https://eliomarmarcolino22-s2417v.systeme.io/jornada',
 };
 
 export const PLANO_CAPA = {
